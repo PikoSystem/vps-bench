@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vps-bench: Linux VPS Benchmark Script (CPU, Disk, Network)</title>
+<meta name="description" content="vps-bench is a free, open-source Bash script that benchmarks a Linux VPS or dedicated server: CPU, sequential and random disk I/O, and network download speed. Nothing is uploaded.">
+<link rel="canonical" href="https://pikosystem.github.io/vps-bench/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vps-bench: Linux VPS benchmark script">
+<meta property="og:description" content="Test the CPU, disk and network speed of any Linux VPS with one command. Readable Bash, MIT licensed, uploads nothing.">
+<meta property="og:url" content="https://pikosystem.github.io/vps-bench/">
+<meta property="og:image" content="https://pikosystem.github.io/vps-bench/social-preview.png">
+<meta property="og:image:alt" content="vps-bench: Linux VPS benchmark script">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1630">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "vps-bench",
+  "description": "Open-source Bash script that benchmarks the CPU, disk and network speed of a Linux VPS or dedicated server.",
+  "url": "https://pikosystem.github.io/vps-bench/",
+  "codeRepository": "https://github.com/PikoSystem/vps-bench",
+  "programmingLanguage": "Bash",
+  "runtimePlatform": "Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "version": "1.0.0",
+  "author": {
+    "@type": "Organization",
+    "name": "PikoSystem",
+    "url": "https://github.com/PikoSystem"
+  }
+}
+</script>
+<style>
+:root{--bg:#ffffff;--alt:#f4f7f8;--ink:#0c1a24;--ink-2:#2c3d4a;--muted:#5b6b78;--line:#e2e8ec;--brand:#1463ff;--navy:#0a1630;--navy-2:#0f2550;--code-bg:#0a1630;--code-ink:#dbe7ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--alt:#111a2c;--ink:#e8eef8;--ink-2:#c3cfdf;--muted:#91a0b4;--line:#22304a;--brand:#5b93ff;--code-bg:#060d1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:56px 0 48px}
+header .eyebrow{color:#9cc0ff;font-size:14px;letter-spacing:.04em;margin:0 0 8px}
+header h1{font-size:clamp(30px,6vw,46px);line-height:1.15;margin:0 0 12px}
+header p{color:#cfe0ff;font-size:18px;margin:0 0 24px;max-width:640px}
+.btns a{display:inline-block;margin:0 8px 8px 0;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+.btn-1{background:var(--brand);color:#fff}
+.btn-2{border:1px solid #9cc0ff66;color:#fff}
+main{padding:24px 0 48px}
+h2{font-size:24px;margin:40px 0 12px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px;border-radius:10px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace}
+code{font-family:Consolas,Menlo,monospace}
+p code,li code,td code{background:var(--alt);padding:1px 5px;border-radius:4px;font-size:.92em}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--alt)}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">PikoSystem open source</p>
+    <h1>vps-bench: benchmark a Linux VPS in one command</h1>
+    <p>A small Bash script that tests CPU, disk and network speed on any Linux VPS or dedicated server. Read it in five minutes. It uploads nothing.</p>
+    <div class="btns">
+      <a class="btn-1" href="https://github.com/PikoSystem/vps-bench">View on GitHub</a>
+      <a class="btn-2" href="https://raw.githubusercontent.com/PikoSystem/vps-bench/main/vps-bench.sh">Download vps-bench.sh</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <h2>Quick start</h2>
+  <p>Download the script, read it, then run it:</p>
+<pre><code>curl -fsSLO https://raw.githubusercontent.com/PikoSystem/vps-bench/main/vps-bench.sh
+less vps-bench.sh
+bash vps-bench.sh</code></pre>
+  <p>A full run takes about two minutes. Root is not required, but the disk read test only runs as root.</p>
+
+  <h2>What vps-bench measures</h2>
+  <div class="table"><table>
+    <tr><th>Test</th><th>Tool</th><th>Notes</th></tr>
+    <tr><td>System info</td><td><code>/proc</code>, <code>systemd-detect-virt</code></td><td>OS, kernel, virtualization, CPU model, cores, AES-NI, RAM, swap, disk</td></tr>
+    <tr><td>CPU</td><td><code>sysbench</code> or <code>openssl speed</code></td><td>Single-thread and all-thread scores with sysbench</td></tr>
+    <tr><td>Sequential disk</td><td><code>dd</code> with fdatasync</td><td>Write always, read as root after dropping the page cache</td></tr>
+    <tr><td>Random 4K disk</td><td><code>fio</code></td><td>50/50 read/write IOPS, direct I/O, when fio is installed</td></tr>
+    <tr><td>Network</td><td><code>curl</code></td><td>Download speed and connect time to Hetzner and OVHcloud test files in Europe and the US, plus the nearest Cloudflare edge</td></tr>
+  </table></div>
+
+  <h2>Options</h2>
+<pre><code>--skip-cpu  --skip-disk  --skip-net
+--disk-size MB     sequential test file size (default 1024)
+--net-seconds N    time limit per download (default 10)
+--dir PATH         where to write the disk test file</code></pre>
+
+  <h2>How to read VPS benchmark results</h2>
+  <p>One run is a snapshot. Other tenants on the same host, time of day and network routes all move the numbers. Run vps-bench a few times at different hours, with the same options, before you compare two providers. Disk results depend heavily on the storage type: local NVMe, network block storage and HDD differ by orders of magnitude on 4K random I/O.</p>
+
+  <h2>vps-bench, YABS and bench.sh</h2>
+  <p><a href="https://github.com/masonr/yet-another-bench-script">YABS</a> and <a href="https://github.com/teddysun/across">bench.sh</a> run more tests, such as Geekbench and iperf3. vps-bench is deliberately smaller: one Bash file, no binaries downloaded, so you can audit everything it does before you run it.</p>
+
+  <h2>Privacy</h2>
+  <p>The script never sends results or system data anywhere. The only network traffic is downloading public test files. The temporary disk test file is removed on exit, including after Ctrl+C.</p>
+
+  <p class="muted">Need a server to test? vps-bench is maintained by the team behind <a href="https://pikoserver.com/vps/">PikoServer VPS hosting in Germany and France</a>.</p>
+</main>
+<footer>
+  <div class="wrap">vps-bench is MIT licensed. <a href="https://github.com/PikoSystem/vps-bench">Source on GitHub</a> · <a href="https://github.com/PikoSystem/vps-bench/issues">Report an issue</a> · <a href="https://github.com/PikoSystem">PikoSystem on GitHub</a></div>
+</footer>
+</body>
+</html>
